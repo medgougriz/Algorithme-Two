@@ -1,0 +1,71 @@
+VARIABLE currentEnsemble1 := []
+VARIABLE currentEnsemble2 := []
+
+PROCEDURE updateEnsemblesDisplay()
+    IF LENGTH(currentEnsemble1) > 0 THEN
+        DISPLAY "Ensemble 1 : [" + JOIN(currentEnsemble1, ", ") + "]"
+    ELSE
+        DISPLAY "Ensemble 1 : [Non défini]"
+    END_IF
+
+    IF LENGTH(currentEnsemble2) > 0 THEN
+        DISPLAY "Ensemble 2 : [" + JOIN(currentEnsemble2, ", ") + "]"
+    ELSE
+        DISPLAY "Ensemble 2 : [Non défini]"
+    END_IF
+
+    MASQUER resultat
+END_PROCEDURE
+
+FUNCTION lireEnsemble(nomEnsemble)
+    REPEAT
+        saisie := INPUT("Entrez les éléments de " + nomEnsemble + " (séparés par des virgules)")
+        IF saisie = null THEN RETURN null
+
+        tableau := []
+        POUR CHAQUE item DANS SPLIT(saisie, ",") FAIRE
+            valeur := PARSE_INT(TRIM(item))
+            SI valeur EST UN NOMBRE ALORS
+                AJOUTER valeur À tableau
+            FIN_SI
+        FIN_POUR
+    UNTIL LENGTH(tableau) > 0
+
+    RETURN tableau
+END_FUNCTION
+
+PROCEDURE CalculerSommeElementsDistincts()
+    tempEnsemble1 := lireEnsemble("l'Ensemble 1")
+    IF tempEnsemble1 = null THEN
+        AFFICHER "Analyse annulée par l'utilisateur."
+        RETURN
+    END_IF
+
+    tempEnsemble2 := lireEnsemble("l'Ensemble 2")
+    IF tempEnsemble2 = null THEN
+        AFFICHER "Analyse annulée par l'utilisateur."
+        RETURN
+    END_IF
+
+    currentEnsemble1 := tempEnsemble1
+    currentEnsemble2 := tempEnsemble2
+    updateEnsemblesDisplay()
+
+    SommeDistincte := 0
+
+    POUR CHAQUE élément DANS currentEnsemble1 FAIRE
+        SI élément N'EST PAS DANS currentEnsemble2 ALORS
+            SommeDistincte := SommeDistincte + élément
+        FIN_SI
+    FIN_POUR
+
+    POUR CHAQUE élément DANS currentEnsemble2 FAIRE
+        SI élément N'EST PAS DANS currentEnsemble1 ALORS
+            SommeDistincte := SommeDistincte + élément
+        FIN_SI
+    FIN_POUR
+
+    AFFICHER "La Somme des Éléments Distincts est : " + SommeDistincte
+END_PROCEDURE
+
+updateEnsemblesDisplay()
